@@ -57,24 +57,11 @@ class IntruderCaptureCoordinator(
                     captureDetail = "Camera hardware is disabled by device administrator policy.",
                     isEncrypted = false
                 )
-            }
-
-            IntruderCameraService.isSentryArmedFlow.value && IntruderCameraService.activeInstance != null -> {
-                IntruderCameraService.activeInstance?.captureIncidentWhileArmed(incident.id)
-                return
-            }
-
-            !report.isAppInForeground && !report.backgroundCameraAllowedByOs -> {
-                incidentRepository.updateCaptureResult(
-                    id = incident.id,
-                    photoFilePath = null,
-                    captureStatus = CaptureStatus.BLOCKED_BY_BACKGROUND_POLICY,
-                    captureDetail = "${report.backgroundLimitationReason} Tip: Arm 'Live Lock-Screen Sentry' from the dashboard before locking your screen.",
-                    isEncrypted = false
-                )
+                enqueueCloudSyncIfConsented(incident.id)
             }
 
             else -> {
+                // Only launch camera service when threshold (default 3 failed attempts) is exceeded.
                 try {
                     ContextCompat.startForegroundService(
                         context,
@@ -85,18 +72,14 @@ class IntruderCaptureCoordinator(
                         id = incident.id,
                         photoFilePath = null,
                         captureStatus = CaptureStatus.BLOCKED_BY_BACKGROUND_POLICY,
-                        captureDetail = "Foreground camera service blocked by Android OS: ${t.javaClass.simpleName}: ${t.message}",
+                        captureDetail = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) blocked background camera capture: ${t.javaClass.simpleName}: ${t.message}",
                         isEncrypted = false
                     )
                     enqueueCloudSyncIfConsented(incident.id)
                 }
             }
         }
-        if (report.hasCameraPermission.not() ||
-            report.hasFrontCameraHardware.not() ||
-            report.isCameraDisabledByPolicy ||
-            (!report.isAppInForeground && !report.backgroundCameraAllowedByOs)
-        ) {
+        if (report.hasCameraPermission.not() || report.hasFrontCameraHardware.not()) {
             enqueueCloudSyncIfConsented(incident.id)
         }
     }

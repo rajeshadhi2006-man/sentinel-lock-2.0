@@ -142,22 +142,13 @@ class SecurityNotificationManager(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val disarmIntent = com.sentinel.intruderguard.platform.camera.IntruderCameraService.createDisarmSentryIntent(context)
-        val disarmPendingIntent = PendingIntent.getService(
-            context,
-            101,
-            disarmIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
         return NotificationCompat.Builder(context, CHANNEL_SERVICE_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("SentinelLock Sentry Armed")
+            .setContentTitle("SentinelLock Camera Capture")
             .setContentText(statusText)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(pendingIntent)
-            .addAction(0, "Disarm", disarmPendingIntent)
             .build()
     }
 

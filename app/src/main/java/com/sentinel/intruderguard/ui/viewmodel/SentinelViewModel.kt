@@ -14,7 +14,6 @@ import com.sentinel.intruderguard.domain.model.IncidentStatus
 import com.sentinel.intruderguard.domain.model.SecurityIncident
 import com.sentinel.intruderguard.domain.model.SecuritySettings
 import com.sentinel.intruderguard.domain.model.UnlockAttemptState
-import com.sentinel.intruderguard.platform.camera.IntruderCameraService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -34,7 +33,6 @@ data class MainUiState(
     val capabilityReport: CapabilityReport? = null,
     val diagnosticBusy: Boolean = false,
     val cloudBusy: Boolean = false,
-    val isSentryArmed: Boolean = false,
     val cloudConnectionReport: String? = null,
     val statusBanner: String? = null
 )
@@ -69,7 +67,6 @@ class SentinelViewModel(private val container: AppContainer) : ViewModel() {
         capabilityFlow,
         diagnosticBusyFlow,
         cloudBusyFlow,
-        IntruderCameraService.isSentryArmedFlow,
         cloudConnectionReportFlow,
         statusBannerFlow
     ) { values ->
@@ -77,14 +74,12 @@ class SentinelViewModel(private val container: AppContainer) : ViewModel() {
         val capability = values[1] as CapabilityReport?
         val busy = values[2] as Boolean
         val cloudBusy = values[3] as Boolean
-        val sentryArmed = values[4] as Boolean
-        val cloudReport = values[5] as String?
-        val banner = values[6] as String?
+        val cloudReport = values[4] as String?
+        val banner = values[5] as String?
         core.copy(
             capabilityReport = capability,
             diagnosticBusy = busy,
             cloudBusy = cloudBusy,
-            isSentryArmed = sentryArmed,
             cloudConnectionReport = cloudReport,
             statusBanner = banner
         )
@@ -252,51 +247,6 @@ class SentinelViewModel(private val container: AppContainer) : ViewModel() {
             } finally {
                 diagnosticBusyFlow.value = false
                 refreshCapabilities()
-            }
-        }
-    }
-
-    fun toggleLiveSentry(context: android.content.Context, arm: Boolean) {
-        val report = container.cameraEligibilityChecker.buildCapabilityReport()
-        if (arm && !report.isForegroundCameraReady) {
-            statusBannerFlow.value = "Grant Camera permission first before arming Live Lock-Screen Sentry."
-            return
-        }
-        viewModelScope.launch {
-            container.settingsRepository.setLiveSentryEnabled(arm)
-        }
-        try {
-            if (arm) {
-                androidx.core.content.ContextCompat.startForegroundService(
-                    context,
-                    IntruderCameraService.createArmSentryIntent(context)
-                )
-                statusBannerFlow.value = "Live Lock-Screen Sentry ARMED. You can now lock your device."
-            } else {
-                context.startService(IntruderCameraService.createDisarmSentryIntent(context))
-                statusBannerFlow.value = "Live Lock-Screen Sentry disarmed."
-            }
-        } catch (t: Throwable) {
-            statusBannerFlow.value = "Unable to start Sentry service: ${t.message}"
-        }
-    }
-
-    fun ensureSentryArmedIfEligible(context: android.content.Context) {
-        viewModelScope.launch {
-            val settings = container.settingsRepository.getSettings()
-            val report = container.cameraEligibilityChecker.buildCapabilityReport()
-            if (settings.monitoringEnabled &&
-                settings.liveSentryEnabled &&
-                report.isForegroundCameraReady &&
-                report.hasNotificationPermission &&
-                !IntruderCameraService.isSentryArmedFlow.value
-            ) {
-                runCatching {
-                    androidx.core.content.ContextCompat.startForegroundService(
-                        context,
-                        IntruderCameraService.createArmSentryIntent(context)
-                    )
-                }
             }
         }
     }
