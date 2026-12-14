@@ -106,9 +106,11 @@ fun SentinelNavGraph(
         }
 
         composable(Screen.HomeDashboard.route) {
+            val context = androidx.compose.ui.platform.LocalContext.current
             HomeDashboardScreen(
                 uiState = uiState,
                 onToggleMonitoring = viewModel::setMonitoringEnabled,
+                onToggleLiveSentry = { arm -> viewModel.toggleLiveSentry(context, arm) },
                 onOpenPermissions = { navController.navigate(Screen.PermissionSetup.route) },
                 onOpenDeviceAdmin = { navController.navigate(Screen.DeviceAdminSetup.route) },
                 onOpenHistory = { navController.navigate(Screen.IntrusionHistory.route) },

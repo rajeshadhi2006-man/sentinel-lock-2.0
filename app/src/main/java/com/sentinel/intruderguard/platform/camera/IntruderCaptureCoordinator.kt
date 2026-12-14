@@ -59,12 +59,17 @@ class IntruderCaptureCoordinator(
                 )
             }
 
+            IntruderCameraService.isSentryArmedFlow.value && IntruderCameraService.activeInstance != null -> {
+                IntruderCameraService.activeInstance?.captureIncidentWhileArmed(incident.id)
+                return
+            }
+
             !report.isAppInForeground && !report.backgroundCameraAllowedByOs -> {
                 incidentRepository.updateCaptureResult(
                     id = incident.id,
                     photoFilePath = null,
                     captureStatus = CaptureStatus.BLOCKED_BY_BACKGROUND_POLICY,
-                    captureDetail = report.backgroundLimitationReason,
+                    captureDetail = "${report.backgroundLimitationReason} Tip: Arm 'Live Lock-Screen Sentry' from the dashboard before locking your screen.",
                     isEncrypted = false
                 )
             }

@@ -96,6 +96,7 @@ import com.sentinel.intruderguard.ui.viewmodel.MainUiState
 fun HomeDashboardScreen(
     uiState: MainUiState,
     onToggleMonitoring: (Boolean) -> Unit,
+    onToggleLiveSentry: (Boolean) -> Unit,
     onOpenPermissions: () -> Unit,
     onOpenDeviceAdmin: () -> Unit,
     onOpenHistory: () -> Unit,
@@ -230,6 +231,32 @@ fun HomeDashboardScreen(
                                 }
                             }
                         }
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+                    Button(
+                        onClick = { onToggleLiveSentry(!uiState.isSentryArmed) },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (uiState.isSentryArmed) AlertRed else CyberCyan,
+                            contentColor = if (uiState.isSentryArmed) TextPrimary else VoidBackground
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CameraFront,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = if (uiState.isSentryArmed) {
+                                "Disarm Live Lock-Screen Sentry"
+                            } else {
+                                "Arm Live Lock-Screen Sentry"
+                            },
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }
