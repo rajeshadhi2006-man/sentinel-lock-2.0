@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SentinelLock</string>
+    <string name="device_admin_label">SentinelLock Security Monitor</string>
+    <string name="device_admin_description">Monitors consecutive failed lock-screen PIN, password, or pattern attempts (watch-login policy only). SentinelLock never reads, stores, or transmits your lock-screen credentials.</string>
+    <string name="channel_alerts_name">Intruder Security Alerts</string>
+    <string name="channel_alerts_desc">High-priority alerts shown after you unlock your device when failed unlock attempts are detected.</string>
+    <string name="channel_status_name">Camera &amp; Monitoring Service</string>
+    <string name="channel_status_desc">Active foreground service status used when capturing front-camera evidence or running Desk Sentry mode.</string>
+</resources>

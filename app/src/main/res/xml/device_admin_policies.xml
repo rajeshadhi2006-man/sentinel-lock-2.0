@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies>
+        <!-- Required exclusively to observe failed and succeeded lock-screen credential events.
+             SentinelLock never requests wipe, lock, or password-value access. -->
+        <watch-login />
+    </uses-policies>
+</device-admin>
