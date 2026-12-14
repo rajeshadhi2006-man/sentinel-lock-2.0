@@ -28,6 +28,7 @@ class SecurityPreferencesStore(private val context: Context) {
         val RETENTION_DAYS = intPreferencesKey("retention_days")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val CLOUD_BACKUP_CONSENT = booleanPreferencesKey("cloud_backup_consent")
+        val LIVE_SENTRY_ENABLED = booleanPreferencesKey("live_sentry_enabled")
 
         val CONSECUTIVE_FAILURES = intPreferencesKey("consecutive_failures")
         val LAST_FAILED_AT = longPreferencesKey("last_failed_at")
@@ -42,7 +43,8 @@ class SecurityPreferencesStore(private val context: Context) {
             notifyOnCaptureFailure = prefs[Keys.NOTIFY_ON_CAPTURE_FAILURE] ?: true,
             retentionDays = prefs[Keys.RETENTION_DAYS] ?: 30,
             onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
-            cloudBackupConsentEnabled = prefs[Keys.CLOUD_BACKUP_CONSENT] ?: false
+            cloudBackupConsentEnabled = prefs[Keys.CLOUD_BACKUP_CONSENT] ?: false,
+            liveSentryEnabled = prefs[Keys.LIVE_SENTRY_ENABLED] ?: true
         )
     }
 
@@ -84,6 +86,10 @@ class SecurityPreferencesStore(private val context: Context) {
 
     suspend fun setCloudBackupConsentEnabled(enabled: Boolean) {
         context.sentinelDataStore.edit { it[Keys.CLOUD_BACKUP_CONSENT] = enabled }
+    }
+
+    suspend fun setLiveSentryEnabled(enabled: Boolean) {
+        context.sentinelDataStore.edit { it[Keys.LIVE_SENTRY_ENABLED] = enabled }
     }
 
     suspend fun getUnlockAttemptState(): UnlockAttemptState = unlockAttemptStateFlow.first()

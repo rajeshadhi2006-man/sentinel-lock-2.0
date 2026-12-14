@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.PowerManager
 import android.util.Log
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
@@ -123,18 +124,30 @@ class IntruderCameraService : LifecycleService() {
     }
 
     private suspend fun executeCapture(app: SentinelApplication, incidentId: String) {
-        val result = app.container.frontCameraCaptureEngine.captureEncryptedFrontPhoto(
-            lifecycleOwner = this@IntruderCameraService,
-            incidentId = incidentId
+        val powerManager = getSystemService(Context.POWER_SERVICE) as? PowerManager
+        val wakeLock = powerManager?.newWakeLock(
+            PowerManager.PARTIAL_WAKE_LOCK,
+            "SentinelLock::IntruderCaptureWakeLock"
         )
-        app.container.incidentRepository.updateCaptureResult(
-            id = incidentId,
-            photoFilePath = result.photoFilePath,
-            captureStatus = result.captureStatus,
-            captureDetail = result.detail,
-            isEncrypted = result.isEncrypted
-        )
-        app.container.intruderCaptureCoordinator.enqueueCloudSyncIfConsented(incidentId)
+        wakeLock?.acquire(10_000L)
+        try {
+            val result = app.container.frontCameraCaptureEngine.captureEncryptedFrontPhoto(
+                lifecycleOwner = this@IntruderCameraService,
+                incidentId = incidentId
+            )
+            app.container.incidentRepository.updateCaptureResult(
+                id = incidentId,
+                photoFilePath = result.photoFilePath,
+                captureStatus = result.captureStatus,
+                captureDetail = result.detail,
+                isEncrypted = result.isEncrypted
+            )
+            app.container.intruderCaptureCoordinator.enqueueCloudSyncIfConsented(incidentId)
+        } finally {
+            if (wakeLock?.isHeld == true) {
+                wakeLock.release()
+            }
+        }
     }
 
     private fun startForegroundCamera(notification: android.app.Notification) {

@@ -116,6 +116,8 @@ class SettingsRepositoryImpl(
     override suspend fun setOnboardingCompleted(completed: Boolean) = preferencesStore.setOnboardingCompleted(completed)
     override suspend fun setCloudBackupConsentEnabled(enabled: Boolean) =
         preferencesStore.setCloudBackupConsentEnabled(enabled)
+    override suspend fun setLiveSentryEnabled(enabled: Boolean) =
+        preferencesStore.setLiveSentryEnabled(enabled)
     override suspend fun getUnlockAttemptState(): UnlockAttemptState = preferencesStore.getUnlockAttemptState()
 
     override suspend fun recordFailedAttempt(timestampMillis: Long, systemReportedFailures: Int?): Int =

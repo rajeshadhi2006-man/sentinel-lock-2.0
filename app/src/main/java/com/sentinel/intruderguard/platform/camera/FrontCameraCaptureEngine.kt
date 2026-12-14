@@ -1,6 +1,7 @@
 package com.sentinel.intruderguard.platform.camera
 
 import android.content.Context
+import android.util.Log
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
@@ -14,6 +15,7 @@ import java.nio.ByteBuffer
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 
@@ -48,8 +50,10 @@ class FrontCameraCaptureEngine(
 
             val imageCapture = ImageCapture.Builder()
                 .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                .setFlashMode(ImageCapture.FLASH_MODE_OFF)
                 .build()
 
+            Log.i("FrontCameraCapture", "Binding CameraX front camera for $incidentId")
             withContext(Dispatchers.Main) {
                 provider.unbindAll()
                 provider.bindToLifecycle(
@@ -59,7 +63,10 @@ class FrontCameraCaptureEngine(
                 )
             }
 
+            // Brief warm-up so Camera2 session finishes configuring before takePicture
+            delay(250)
             val jpegBytes = captureJpegBytes(imageCapture)
+            Log.i("FrontCameraCapture", "Captured ${jpegBytes.size} bytes for $incidentId")
 
             withContext(Dispatchers.Main) {
                 provider.unbindAll()
@@ -73,6 +80,7 @@ class FrontCameraCaptureEngine(
                 isEncrypted = true
             )
         } catch (se: SecurityException) {
+            Log.w("FrontCameraCapture", "SecurityException for $incidentId", se)
             FrontCaptureResult(
                 captureStatus = CaptureStatus.BLOCKED_BY_BACKGROUND_POLICY,
                 photoFilePath = null,
@@ -80,6 +88,7 @@ class FrontCameraCaptureEngine(
                 isEncrypted = false
             )
         } catch (t: Throwable) {
+            Log.e("FrontCameraCapture", "CameraX capture failed for $incidentId", t)
             FrontCaptureResult(
                 captureStatus = CaptureStatus.CAPTURE_FAILED,
                 photoFilePath = null,

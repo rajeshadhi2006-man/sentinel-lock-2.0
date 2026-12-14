@@ -47,7 +47,8 @@ data class SecuritySettings(
     val notifyOnCaptureFailure: Boolean = true,
     val retentionDays: Int = 30,
     val onboardingCompleted: Boolean = false,
-    val cloudBackupConsentEnabled: Boolean = false
+    val cloudBackupConsentEnabled: Boolean = false,
+    val liveSentryEnabled: Boolean = true
 )
 
 data class UnlockAttemptState(

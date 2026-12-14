@@ -52,6 +52,7 @@ interface SettingsRepository {
     suspend fun setRetentionDays(days: Int)
     suspend fun setOnboardingCompleted(completed: Boolean)
     suspend fun setCloudBackupConsentEnabled(enabled: Boolean)
+    suspend fun setLiveSentryEnabled(enabled: Boolean)
 
     suspend fun getUnlockAttemptState(): UnlockAttemptState
     suspend fun recordFailedAttempt(timestampMillis: Long, systemReportedFailures: Int? = null): Int

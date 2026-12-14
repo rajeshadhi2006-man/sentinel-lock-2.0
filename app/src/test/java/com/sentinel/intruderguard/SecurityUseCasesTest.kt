@@ -65,6 +65,9 @@ class SecurityUseCasesTest {
         override suspend fun setCloudBackupConsentEnabled(enabled: Boolean) {
             settings.value = settings.value.copy(cloudBackupConsentEnabled = enabled)
         }
+        override suspend fun setLiveSentryEnabled(enabled: Boolean) {
+            settings.value = settings.value.copy(liveSentryEnabled = enabled)
+        }
         override suspend fun getUnlockAttemptState(): UnlockAttemptState = attemptState.value
 
         override suspend fun recordFailedAttempt(timestampMillis: Long, systemReportedFailures: Int?): Int {

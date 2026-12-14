@@ -262,6 +262,9 @@ class SentinelViewModel(private val container: AppContainer) : ViewModel() {
             statusBannerFlow.value = "Grant Camera permission first before arming Live Lock-Screen Sentry."
             return
         }
+        viewModelScope.launch {
+            container.settingsRepository.setLiveSentryEnabled(arm)
+        }
         try {
             if (arm) {
                 androidx.core.content.ContextCompat.startForegroundService(
@@ -275,6 +278,26 @@ class SentinelViewModel(private val container: AppContainer) : ViewModel() {
             }
         } catch (t: Throwable) {
             statusBannerFlow.value = "Unable to start Sentry service: ${t.message}"
+        }
+    }
+
+    fun ensureSentryArmedIfEligible(context: android.content.Context) {
+        viewModelScope.launch {
+            val settings = container.settingsRepository.getSettings()
+            val report = container.cameraEligibilityChecker.buildCapabilityReport()
+            if (settings.monitoringEnabled &&
+                settings.liveSentryEnabled &&
+                report.isForegroundCameraReady &&
+                report.hasNotificationPermission &&
+                !IntruderCameraService.isSentryArmedFlow.value
+            ) {
+                runCatching {
+                    androidx.core.content.ContextCompat.startForegroundService(
+                        context,
+                        IntruderCameraService.createArmSentryIntent(context)
+                    )
+                }
+            }
         }
     }
 

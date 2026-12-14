@@ -106,6 +106,9 @@ class SupabaseSyncTest {
         override suspend fun setCloudBackupConsentEnabled(enabled: Boolean) {
             current = current.copy(cloudBackupConsentEnabled = enabled)
         }
+        override suspend fun setLiveSentryEnabled(enabled: Boolean) {
+            current = current.copy(liveSentryEnabled = enabled)
+        }
         override suspend fun getUnlockAttemptState(): UnlockAttemptState = UnlockAttemptState()
         override suspend fun recordFailedAttempt(timestampMillis: Long, systemReportedFailures: Int?): Int = 0
         override suspend fun resetFailedAttempts(timestampMillis: Long) {}

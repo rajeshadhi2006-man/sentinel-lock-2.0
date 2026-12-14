@@ -54,5 +54,6 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         viewModel.refreshCapabilities()
         viewModel.checkPendingUnlockNotifications()
+        viewModel.ensureSentryArmedIfEligible(this)
     }
 }
