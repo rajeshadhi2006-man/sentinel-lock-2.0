@@ -78,11 +78,21 @@ private enum class HistoryFilter(val label: String) {
 @Composable
 fun IntrusionHistoryScreen(
     incidents: List<SecurityIncident>,
+    statusBanner: String?,
+    onDismissBanner: () -> Unit,
     onOpenIncident: (String) -> Unit,
     onMarkAllReviewed: () -> Unit,
     onBack: () -> Unit
 ) {
     var selectedFilter by remember { mutableStateOf(HistoryFilter.ALL) }
+    val snackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
+
+    androidx.compose.runtime.LaunchedEffect(statusBanner) {
+        if (statusBanner != null) {
+            snackbarHostState.showSnackbar(statusBanner)
+            onDismissBanner()
+        }
+    }
 
     val filtered = remember(incidents, selectedFilter) {
         when (selectedFilter) {
@@ -98,6 +108,7 @@ fun IntrusionHistoryScreen(
 
     Scaffold(
         containerColor = VoidBackground,
+        snackbarHost = { androidx.compose.material3.SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("Intrusion History", color = TextPrimary) },
@@ -278,9 +289,19 @@ fun IncidentDetailsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Incident Telemetry", style = MaterialTheme.typography.titleLarge, color = TextPrimary)
-                    CaptureStatusPill(status = incident.captureStatus)
+                    Text("Telemetry", style = MaterialTheme.typography.titleLarge, color = TextPrimary)
+                    StatusPill(
+                        text = incident.incidentStatus.label.uppercase(),
+                        accentColor = if (incident.incidentStatus == IncidentStatus.REVIEWED ||
+                            incident.incidentStatus == IncidentStatus.DISMISSED
+                        ) NeonGreen else AlertRed,
+                        containerColor = if (incident.incidentStatus == IncidentStatus.REVIEWED ||
+                            incident.incidentStatus == IncidentStatus.DISMISSED
+                        ) NeonGreenMuted else AlertRedMuted
+                    )
                 }
+                Spacer(Modifier.height(8.dp))
+                CaptureStatusPill(status = incident.captureStatus)
                 Spacer(Modifier.height(12.dp))
                 DetailKeyValue("Incident ID", incident.id)
                 DetailKeyValue("Occurred At", formatIncidentTimestamp(incident.occurredAtEpochMillis))
@@ -330,19 +351,29 @@ fun IncidentDetailsScreen(
                 )
             }
 
+            val isAlreadyReviewed = incident.incidentStatus == IncidentStatus.REVIEWED
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Button(
                     onClick = { onMarkStatus(IncidentStatus.REVIEWED) },
-                    colors = ButtonDefaults.buttonColors(containerColor = NeonGreen, contentColor = VoidBackground),
+                    enabled = !isAlreadyReviewed,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = NeonGreen,
+                        contentColor = VoidBackground,
+                        disabledContainerColor = NeonGreenMuted,
+                        disabledContentColor = NeonGreen
+                    ),
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Mark Reviewed", fontWeight = FontWeight.Bold)
+                    Text(
+                        text = if (isAlreadyReviewed) "Reviewed" else "Mark Reviewed",
+                        fontWeight = FontWeight.Bold
+                    )
                 }
                 OutlinedButton(
                     onClick = {

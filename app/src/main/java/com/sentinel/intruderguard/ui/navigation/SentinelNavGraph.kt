@@ -124,6 +124,8 @@ fun SentinelNavGraph(
         composable(Screen.IntrusionHistory.route) {
             IntrusionHistoryScreen(
                 incidents = uiState.incidents,
+                statusBanner = uiState.statusBanner,
+                onDismissBanner = viewModel::clearStatusBanner,
                 onOpenIncident = { id -> navController.navigate(Screen.IncidentDetails.createRoute(id)) },
                 onMarkAllReviewed = viewModel::markAllReviewed,
                 onBack = { navController.popBackStack() }

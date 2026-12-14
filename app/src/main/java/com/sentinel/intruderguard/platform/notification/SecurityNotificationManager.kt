@@ -130,6 +130,10 @@ class SecurityNotificationManager(private val context: Context) {
         }
     }
 
+    fun cancelIncidentNotification(incidentId: String) {
+        NotificationManagerCompat.from(context).cancel(incidentId.hashCode())
+    }
+
     fun buildCameraServiceNotification(statusText: String): Notification {
         ensureChannelsCreated()
         val openAppIntent = Intent(context, MainActivity::class.java).apply {

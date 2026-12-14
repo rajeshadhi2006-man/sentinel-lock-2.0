@@ -214,15 +214,32 @@ class SentinelViewModel(private val container: AppContainer) : ViewModel() {
     fun markIncidentStatus(id: String, status: IncidentStatus) {
         viewModelScope.launch {
             container.incidentRepository.updateIncidentStatus(id, status)
+            if (status == IncidentStatus.REVIEWED || status == IncidentStatus.DISMISSED) {
+                container.securityNotificationManager.cancelIncidentNotification(id)
+            }
+            if (container.settingsRepository.getSettings().cloudBackupConsentEnabled) {
+                container.workScheduler.scheduleSupabaseSync()
+            }
+            statusBannerFlow.value = "Incident marked as ${status.label.lowercase()}."
         }
     }
 
     fun markAllReviewed() {
         viewModelScope.launch {
-            uiState.value.incidents
+            val toReview = uiState.value.incidents
                 .filter { it.incidentStatus != IncidentStatus.REVIEWED && it.incidentStatus != IncidentStatus.DISMISSED }
-                .forEach { container.incidentRepository.updateIncidentStatus(it.id, IncidentStatus.REVIEWED) }
-            statusBannerFlow.value = "All active incidents marked as reviewed."
+            toReview.forEach {
+                container.incidentRepository.updateIncidentStatus(it.id, IncidentStatus.REVIEWED)
+                container.securityNotificationManager.cancelIncidentNotification(it.id)
+            }
+            if (toReview.isNotEmpty() && container.settingsRepository.getSettings().cloudBackupConsentEnabled) {
+                container.workScheduler.scheduleSupabaseSync()
+            }
+            statusBannerFlow.value = if (toReview.isEmpty()) {
+                "All incidents already reviewed."
+            } else {
+                "Marked ${toReview.size} incident(s) as reviewed."
+            }
         }
     }
 
