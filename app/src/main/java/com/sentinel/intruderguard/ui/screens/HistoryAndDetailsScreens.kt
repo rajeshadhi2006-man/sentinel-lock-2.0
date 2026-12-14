@@ -152,13 +152,7 @@ fun IntrusionHistoryScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Default.Security, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(44.dp))
                         Spacer(Modifier.height(10.dp))
-                        Text("No Matching Incidents", style = MaterialTheme.typography.titleLarge, color = TextPrimary)
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            "Real failed-unlock events exceeding your configured threshold will be logged in Room database.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary
-                        )
+                        Text("No Incidents", style = MaterialTheme.typography.titleLarge, color = TextPrimary)
                     }
                 }
             } else {

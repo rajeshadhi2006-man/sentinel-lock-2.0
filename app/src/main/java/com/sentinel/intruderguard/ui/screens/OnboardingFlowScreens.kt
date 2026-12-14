@@ -166,21 +166,21 @@ fun OnboardingScreen(
 ) {
     val pages = listOf(
         OnboardingPageData(
-            title = "Failed Unlock Detection",
-            subtitle = "Uses Android's official DeviceAdminReceiver watch-login callback to count consecutive failed PIN, password, or pattern unlocks—without ever reading or storing your credentials.",
-            badge = "STEP 1 • WATCH-LOGIN",
+            title = "Unlock Monitor",
+            subtitle = "Counts failed PIN, pattern, or password attempts.",
+            badge = "WATCH-LOGIN",
             icon = Icons.Default.AdminPanelSettings
         ),
         OnboardingPageData(
-            title = "Compliant Evidence Capture",
-            subtitle = "When permitted by your Android version and foreground state, CameraX captures a front-camera frame and encrypts it with AES-256-GCM inside the Android Keystore. If Android 11–16 restricts background camera access, SentinelLock logs the exact policy reason.",
-            badge = "STEP 2 • TRANSPARENT CAMERA",
+            title = "Front Camera Vault",
+            subtitle = "Captures intruder photo & encrypts with AES-256.",
+            badge = "CAMERAX + KEYSTORE",
             icon = Icons.Default.CameraFront
         ),
         OnboardingPageData(
-            title = "Post-Unlock Owner Alerts",
-            subtitle = "After your next successful unlock, SentinelLock immediately notifies you with the exact timestamp, attempt count, and capture status. Evidence stays encrypted locally unless you explicitly opt into Supabase cloud backup.",
-            badge = "STEP 3 • CONSENT-FIRST PRIVACY",
+            title = "Instant Owner Alerts",
+            subtitle = "Notifies you on next unlock. Cloud sync is opt-in.",
+            badge = "PRIVACY FIRST",
             icon = Icons.Default.NotificationsActive
         )
     )
@@ -351,12 +351,6 @@ fun PermissionSetupScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text(
-                text = "Every permission is strictly scoped to local security monitoring. No internet or shared-storage permissions are requested.",
-                style = MaterialTheme.typography.bodyLarge,
-                color = TextSecondary
-            )
-
             // Camera Permission Card
             val hasCamera = capabilityReport?.hasCameraPermission == true
             CyberCard(borderColor = if (hasCamera) NeonGreen.copy(alpha = 0.4f) else CyberBorder) {
@@ -368,7 +362,7 @@ fun PermissionSetupScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.CameraFront, contentDescription = null, tint = CyberCyan)
                         Spacer(Modifier.width(10.dp))
-                        Text("Front Camera Access", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                        Text("Camera", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
                     }
                     StatusPill(
                         text = if (hasCamera) "GRANTED" else "REQUIRED",
@@ -376,20 +370,20 @@ fun PermissionSetupScreen(
                         containerColor = if (hasCamera) NeonGreenMuted else AmberWarnMuted
                     )
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Why needed: Allows CameraX to capture a front-camera frame when OS background rules permit or during foreground verification. Captured photos are encrypted immediately via Android Keystore.",
+                    text = "Front-camera evidence capture.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary
                 )
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(10.dp))
                 if (!hasCamera) {
                     Button(
                         onClick = { cameraLauncher.launch(Manifest.permission.CAMERA) },
                         colors = ButtonDefaults.buttonColors(containerColor = CyberCyan, contentColor = VoidBackground),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Grant Camera Permission", fontWeight = FontWeight.Bold)
+                        Text("Grant Camera", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -405,17 +399,17 @@ fun PermissionSetupScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.NotificationsActive, contentDescription = null, tint = CyberCyan)
                         Spacer(Modifier.width(10.dp))
-                        Text("Security Notifications", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                        Text("Notifications", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
                     }
                     StatusPill(
-                        text = if (hasNotif) "GRANTED" else "RECOMMENDED",
+                        text = if (hasNotif) "GRANTED" else "REQUIRED",
                         accentColor = if (hasNotif) NeonGreen else AlertRed,
                         containerColor = if (hasNotif) NeonGreenMuted else AlertRedMuted
                     )
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Why needed: Alerts you immediately after your next successful unlock whenever 3+ failed unlock attempts occurred—even if background camera capture was blocked by Android.",
+                    text = "Intruder alerts after unlock.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary
                 )
@@ -521,41 +515,41 @@ fun DeviceAdminSetupScreen(
                         containerColor = if (isAdminActive) NeonGreenMuted else AlertRedMuted
                     )
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "SentinelLock requests ONLY the `<watch-login />` Device Admin policy. It cannot wipe your device, lock your screen, or read your PIN/password.",
+                    text = "Watch-login only. Never reads PIN or password.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary
                 )
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(12.dp))
                 if (!isAdminActive) {
                     Button(
                         onClick = { adminLauncher.launch(activateAdminIntent) },
                         colors = ButtonDefaults.buttonColors(containerColor = NeonGreen, contentColor = VoidBackground),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Activate Device Administrator", fontWeight = FontWeight.Bold)
+                        Text("Activate Device Admin", fontWeight = FontWeight.Bold)
                     }
                 } else {
                     OutlinedButton(
                         onClick = onDeactivateAdmin,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Deactivate Device Administrator", color = AlertRed)
+                        Text("Deactivate Device Admin", color = AlertRed)
                     }
                 }
             }
 
             if (capabilityReport != null) {
                 CapabilityStatusRow(
-                    title = "OS Version: ${capabilityReport.androidVersionName} (API ${capabilityReport.apiLevel})",
-                    detail = capabilityReport.backgroundLimitationReason,
+                    title = "${capabilityReport.androidVersionName} (API ${capabilityReport.apiLevel})",
+                    detail = if (capabilityReport.backgroundCameraAllowedByOs) "Background capture allowed" else "Foreground capture ready",
                     isHealthy = capabilityReport.backgroundCameraAllowedByOs,
                     icon = Icons.Default.Policy
                 )
                 CapabilityStatusRow(
-                    title = "Front Camera Hardware",
-                    detail = if (capabilityReport.hasFrontCameraHardware) "Front-facing sensor detected" else "No front camera detected",
+                    title = "Front Camera",
+                    detail = if (capabilityReport.hasFrontCameraHardware) "Available" else "Not found",
                     isHealthy = capabilityReport.hasFrontCameraHardware,
                     icon = Icons.Default.CameraFront
                 )
@@ -565,12 +559,11 @@ fun DeviceAdminSetupScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Security, contentDescription = null, tint = CyberCyan)
                     Spacer(Modifier.width(8.dp))
-                    Text("Important Limitations & Uninstall Guide", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                    Text("Notes", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "• Biometric-only failures (fingerprint/face) do not trigger DeviceAdminReceiver.onPasswordFailed() on standard Android devices; PIN, pattern, and password failures do.\n" +
-                        "• To uninstall SentinelLock later, first tap 'Deactivate Device Administrator' above or go to System Settings > Security > Device admin apps.",
+                    text = "• Detects wrong PIN / pattern / password\n• Deactivate above before uninstalling",
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary
                 )

@@ -287,14 +287,7 @@ fun HomeDashboardScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = NeonGreen)
                             Spacer(Modifier.width(12.dp))
-                            Column {
-                                Text("No Unauthorized Attempts Recorded", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
-                                Text(
-                                    "Real lock-screen failures reaching your threshold will appear here automatically.",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = TextSecondary
-                                )
-                            }
+                            Text("No incidents recorded", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
                         }
                     }
                 } else {
@@ -336,8 +329,7 @@ fun HomeDashboardScreen(
             // Recent Encrypted Photos Strip
             item {
                 SectionHeader(
-                    title = "Encrypted Evidence Vault",
-                    subtitle = "AES-256-GCM private app storage",
+                    title = "Evidence Vault",
                     actionText = "OPEN VAULT",
                     onActionClick = onOpenGallery
                 )
@@ -345,7 +337,7 @@ fun HomeDashboardScreen(
                 if (uiState.capturedIncidents.isEmpty()) {
                     CyberCard {
                         Text(
-                            text = "No captured photographs yet. Photographs are only stored when CameraX succeeds on an eligible OS/foreground state.",
+                            text = "No captured photos yet.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextSecondary
                         )
@@ -367,36 +359,32 @@ fun HomeDashboardScreen(
 
             // CameraX Foreground Verification & Capabilities
             item {
-                SectionHeader(
-                    title = "Platform Diagnostics & Capabilities",
-                    subtitle = "Verified live against Android ${capability?.androidVersionName ?: ""}"
-                )
+                SectionHeader(title = "System Status")
                 Spacer(Modifier.height(8.dp))
                 if (capability != null) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         CapabilityStatusRow(
-                            title = "Device Administrator",
-                            detail = if (capability.isDeviceAdminActive) "Watch-login listener active" else "Tap setup to enable watch-login detection",
+                            title = "Device Admin",
+                            detail = if (capability.isDeviceAdminActive) "Active" else "Tap to enable",
                             isHealthy = capability.isDeviceAdminActive,
                             icon = Icons.Default.AdminPanelSettings,
                             modifier = Modifier.clickable(onClick = onOpenDeviceAdmin)
                         )
                         CapabilityStatusRow(
-                            title = "CameraX & Permissions",
+                            title = "Camera",
                             detail = when {
-                                !capability.hasCameraPermission -> "Camera permission denied"
-                                !capability.hasFrontCameraHardware -> "No front camera hardware"
-                                capability.isCameraDisabledByPolicy -> "Camera disabled by policy"
-                                capability.backgroundCameraAllowedByOs -> "Foreground & background capture eligible"
-                                else -> "Foreground capture ready; background capture restricted on ${capability.androidVersionName}"
+                                !capability.hasCameraPermission -> "Permission denied"
+                                !capability.hasFrontCameraHardware -> "No front camera"
+                                capability.isCameraDisabledByPolicy -> "Disabled by policy"
+                                else -> "Ready"
                             },
                             isHealthy = capability.isForegroundCameraReady,
                             icon = Icons.Default.CameraFront,
                             modifier = Modifier.clickable(onClick = onOpenPermissions)
                         )
                         CapabilityStatusRow(
-                            title = "Notification Channel",
-                            detail = if (capability.hasNotificationPermission) "Post-unlock alerts ready" else "Notification permission missing",
+                            title = "Notifications",
+                            detail = if (capability.hasNotificationPermission) "Ready" else "Permission missing",
                             isHealthy = capability.hasNotificationPermission,
                             icon = Icons.Default.Notifications,
                             modifier = Modifier.clickable(onClick = onOpenPermissions)
@@ -421,11 +409,11 @@ fun HomeDashboardScreen(
                             strokeWidth = 2.dp
                         )
                         Spacer(Modifier.width(10.dp))
-                        Text("Running Real CameraX Capture…", fontWeight = FontWeight.Bold)
+                        Text("Capturing…", fontWeight = FontWeight.Bold)
                     } else {
                         Icon(Icons.Default.CameraFront, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Run Foreground CameraX Diagnostic", fontWeight = FontWeight.Bold)
+                        Text("Test Front Camera", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -525,13 +513,7 @@ fun CapturedImagesScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Icons.Default.Lock, contentDescription = null, tint = CyberCyan, modifier = Modifier.size(48.dp))
                     Spacer(Modifier.height(12.dp))
-                    Text("Encrypted Vault is Empty", style = MaterialTheme.typography.titleLarge, color = TextPrimary)
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        "Only genuine encrypted front-camera captures are shown here. Nothing is ever saved to your public photo gallery.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary
-                    )
+                    Text("Vault Empty", style = MaterialTheme.typography.titleLarge, color = TextPrimary)
                 }
             }
         } else {

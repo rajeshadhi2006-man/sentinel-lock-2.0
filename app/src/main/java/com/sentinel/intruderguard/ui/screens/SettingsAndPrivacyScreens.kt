@@ -152,8 +152,8 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Intruder Monitoring", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
-                        Text("Track failed lock-screen attempts", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+                        Text("Monitoring", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                        Text("Watch failed unlocks", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
                     }
                     Switch(
                         checked = settings.monitoringEnabled,
@@ -164,14 +164,9 @@ fun SettingsScreen(
 
                 Spacer(Modifier.height(14.dp))
                 Text(
-                    text = "Failed-Attempt Threshold: ${settings.failedAttemptThreshold}",
+                    text = "Attempt Threshold: ${settings.failedAttemptThreshold}",
                     style = MaterialTheme.typography.titleMedium,
                     color = CyberCyan
-                )
-                Text(
-                    text = "Trigger an incident after this many consecutive failed unlocks (default 3).",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
                 )
                 Slider(
                     value = settings.failedAttemptThreshold.toFloat(),
@@ -184,17 +179,14 @@ fun SettingsScreen(
 
             // Notification Preferences
             CyberCard {
-                Text("Owner Notifications", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                Text("Notifications", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
                 Spacer(Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Post-Unlock Alerts", style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
-                        Text("Notify after your next successful unlock", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
-                    }
+                    Text("Alert on Unlock", style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
                     Switch(
                         checked = settings.notificationsEnabled,
                         onCheckedChange = onToggleNotifications,
@@ -207,10 +199,7 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Notify When Camera Blocked/Failed", style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
-                        Text("Always alert even without a captured photo", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
-                    }
+                    Text("Alert if Camera Blocked", style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
                     Switch(
                         checked = settings.notifyOnCaptureFailure,
                         onCheckedChange = onToggleNotifyOnFailure,
@@ -221,12 +210,7 @@ fun SettingsScreen(
 
             // Retention Policy
             CyberCard {
-                Text("Encrypted Evidence Retention", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
-                Text(
-                    text = "WorkManager automatically purges incidents & encrypted photos older than ${settings.retentionDays} days.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
-                )
+                Text("Auto-Delete Retention (${settings.retentionDays}d)", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(7, 14, 30, 90).forEach { days ->
@@ -245,7 +229,7 @@ fun SettingsScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick = onPurgeExpiredNow, modifier = Modifier.fillMaxWidth()) {
-                    Text("Run Retention Cleanup Now", color = CyberCyan)
+                    Text("Purge Expired Now", color = CyberCyan)
                 }
             }
 
@@ -260,8 +244,8 @@ fun SettingsScreen(
                         Icon(Icons.Default.CloudDone, contentDescription = null, tint = CyberCyan)
                         Spacer(Modifier.width(8.dp))
                         Column {
-                            Text("Supabase Cloud Evidence Backup", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
-                            Text("Explicit consent required before upload", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+                            Text("Supabase Cloud Backup", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                            Text("Bucket: ${BuildConfig.SUPABASE_STORAGE_BUCKET}", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
                         }
                     }
                     Switch(
@@ -270,14 +254,6 @@ fun SettingsScreen(
                         colors = SwitchDefaults.colors(checkedThumbColor = VoidBackground, checkedTrackColor = NeonGreen)
                     )
                 }
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "Project: ${BuildConfig.SUPABASE_URL}\n" +
-                        "Storage bucket: ${BuildConfig.SUPABASE_STORAGE_BUCKET} • Table: ${BuildConfig.SUPABASE_INCIDENTS_TABLE}\n" +
-                        "When enabled, SentinelLock uploads captured intruder JPEGs and incident metadata via WorkManager when online. No PIN/password is ever collected.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
-                )
                 if (!cloudConnectionReport.isNullOrBlank()) {
                     Spacer(Modifier.height(8.dp))
                     Text(
@@ -293,7 +269,7 @@ fun SettingsScreen(
                         enabled = !cloudBusy,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Test Connection", color = CyberCyan)
+                        Text("Test", color = CyberCyan)
                     }
                     Button(
                         onClick = onSyncPendingToSupabase,
@@ -301,7 +277,7 @@ fun SettingsScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = NeonGreen, contentColor = VoidBackground),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Sync Pending", fontWeight = FontWeight.Bold)
+                        Text("Sync Now", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -316,7 +292,7 @@ fun SettingsScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.AdminPanelSettings, contentDescription = null, tint = CyberCyan)
                         Spacer(Modifier.width(8.dp))
-                        Text("Device Administrator", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                        Text("Device Admin", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
                     }
                     StatusPill(
                         text = if (capabilityReport?.isDeviceAdminActive == true) "ACTIVE" else "INACTIVE",
@@ -324,12 +300,6 @@ fun SettingsScreen(
                         containerColor = if (capabilityReport?.isDeviceAdminActive == true) NeonGreenMuted else AlertRedMuted
                     )
                 }
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = "Manage activation, deactivation, and uninstall instructions.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
-                )
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = onOpenDeviceAdmin, modifier = Modifier.weight(1f)) {
@@ -349,7 +319,7 @@ fun SettingsScreen(
             ) {
                 Icon(Icons.Default.PrivacyTip, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Privacy, Security & Platform Limitations", fontWeight = FontWeight.Bold)
+                Text("Privacy & Security", fontWeight = FontWeight.Bold)
             }
 
             OutlinedButton(
@@ -358,7 +328,7 @@ fun SettingsScreen(
             ) {
                 Icon(Icons.Default.DeleteForever, contentDescription = null, tint = AlertRed)
                 Spacer(Modifier.width(8.dp))
-                Text("Wipe All Local Incidents & Evidence", color = AlertRed)
+                Text("Wipe All Data", color = AlertRed)
             }
         }
     }
@@ -396,14 +366,14 @@ fun PrivacySecurityScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Lock, contentDescription = null, tint = NeonGreen)
                     Spacer(Modifier.width(8.dp))
-                    Text("Zero-Credential & Consent-Gated Cloud Architecture", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                    Text("Security Guarantees", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "• SentinelLock NEVER reads, logs, or stores your PIN, password, or pattern.\n" +
-                        "• Evidence photos are encrypted with AES-256-GCM using hardware-backed Android Keystore keys and saved exclusively in private app storage (filesDir/evidence/).\n" +
-                        "• Network access (INTERNET) is used ONLY when you explicitly opt into Supabase Cloud Evidence Backup in Settings or tap Upload on an incident.\n" +
-                        "• Android cloud backup (allowBackup) is explicitly disabled.",
+                    text = "• Zero PIN / password access\n" +
+                        "• AES-256-GCM Keystore encryption\n" +
+                        "• Private storage only (no gallery)\n" +
+                        "• Opt-in cloud sync only",
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary
                 )
@@ -413,13 +383,13 @@ fun PrivacySecurityScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Shield, contentDescription = null, tint = CyberCyan)
                     Spacer(Modifier.width(8.dp))
-                    Text("Android Platform Capability Matrix", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                    Text("Platform Limits", style = MaterialTheme.typography.titleMedium, color = TextPrimary)
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "• Standard Devices (Android 8.0–10 / API 26–29): DeviceAdminReceiver watch-login detects failed PIN/password/pattern attempts and may start a camera foreground service if permitted by OEM.\n" +
-                        "• Standard Devices (Android 11–16 / API 30–36): Android enforces strict 'while-in-use' permission rules. Starting a camera foreground service from a background BroadcastReceiver (including DeviceAdminReceiver) is blocked by the OS unless an active foreground UI or Device Owner exemption exists.\n" +
-                        "• Compliant Fallback: Whenever the OS blocks background capture, SentinelLock records the exact platform restriction in Room and notifies you upon your next unlock.",
+                    text = "• Android 8–10: Background FGS capture allowed\n" +
+                        "• Android 11–16: Background camera restricted by OS\n" +
+                        "• Always notifies owner on unlock",
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondary
                 )
